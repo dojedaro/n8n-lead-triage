@@ -138,7 +138,7 @@ const nodes = [
       options: { responseCode: 422 },
     },
   },
-  ifNode("has-site", "Has safe website?", [660, 200], "={{ !!$json.enrich_url }}"),
+  ifNode("has-site", "Has safe website?", [660, 200], "={{ !!$json.enrich_url && $env.ENRICHMENT !== 'off' }}"),
   {
     id: "fetch",
     name: "Fetch homepage",

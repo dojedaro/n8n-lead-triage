@@ -104,7 +104,7 @@
           "conditions": [
             {
               "id": "has-site-c1",
-              "leftValue": "={{ !!$json.enrich_url }}",
+              "leftValue": "={{ !!$json.enrich_url && $env.ENRICHMENT !== 'off' }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

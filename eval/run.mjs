@@ -7,6 +7,7 @@
 // Writes eval/results/<date>-<label>.json (every response) and .md (summary).
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { normalizeLead } from "../src/normalize.js";
 import { baselineRoute } from "../src/baseline.js";
 
@@ -124,6 +125,29 @@ const byLead = new Map();
 for (const r of runs) byLead.set(r.id, [...(byLead.get(r.id) ?? []), r.route]);
 const stable = [...byLead.values()].filter((rs) => rs.every((x) => x === rs[0])).length;
 
+// What produced this run, so a saved result can be traced back to its code.
+function provenance() {
+  const sh = (cmd) => {
+    try {
+      return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return null;
+    }
+  };
+  const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+  const wf = JSON.parse(read("../workflows/lead-triage.json"));
+  const claude = wf.nodes.find((n) => n.name === "Claude: extract signals");
+  return {
+    git_sha: sh("git rev-parse HEAD"),
+    git_dirty: sh("git status --porcelain")?.length > 0,
+    n8n_image: read("../docker-compose.yml").match(/image:\s*(\S*n8n:\S+)/)?.[1] ?? null,
+    anthropic_version: claude?.parameters.headerParameters.parameters.find((h) => h.name === "anthropic-version")?.value ?? null,
+    effort: cfg.llm.effort,
+    prices_usd_per_mtok: PRICES[model] ?? null,
+    enrichment: process.env.ENRICHMENT ?? "on (assumed: set ENRICHMENT to match the n8n container)",
+  };
+}
+
 const summary = {
   label,
   date: saved ? saved.summary.date : new Date().toISOString(),
@@ -139,6 +163,7 @@ const summary = {
   cost_usd: Number(cost.toFixed(4)),
   cost_per_lead_usd: Number((cost / runs.length).toFixed(5)),
   http_errors: runs.filter((r) => r.status !== 200).length,
+  provenance: saved ? saved.summary.provenance ?? null : provenance(),
 };
 
 const misses = runs
@@ -148,7 +173,7 @@ const row = (name, s) =>
   `| ${name} | ${pct(s.accuracy)} (${pct(s.accuracy_ci95[0])}-${pct(s.accuracy_ci95[1])}) | ${s.deferred} | ${pct(s.sales_recall)} | ${pct(s.sales_precision)} | ${s.hot_leads_missed} | ${s.non_buyers_sent_to_sales} |`;
 const md = `# Eval: ${label}
 
-- Model: \`${model}\` · split: ${split} (${leads.length} leads) · repeats: ${summary.repeats} · ${summary.date.slice(0, 10)}
+- Model: \`${model}\`${summary.provenance ? ` · code \`${String(summary.provenance.git_sha).slice(0, 7)}${summary.provenance.git_dirty ? "+dirty" : ""}\` · ${summary.provenance.n8n_image} · anthropic-version ${summary.provenance.anthropic_version} · effort ${summary.provenance.effort} · enrichment ${summary.provenance.enrichment}` : ""} · split: ${split} (${leads.length} leads) · repeats: ${summary.repeats} · ${summary.date.slice(0, 10)}
 - Routes stable across repeats: ${summary.stable_across_repeats}
 - Latency per lead (whole workflow): p50 ${summary.latency_ms.p50} ms, p95 ${summary.latency_ms.p95} ms
 - Tokens: ${tokens.in} in / ${tokens.out} out · cost $${summary.cost_usd} total, $${summary.cost_per_lead_usd} per lead

@@ -17,6 +17,8 @@ services:
       LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
       # minimal = reply with the route only; full = whole decision (eval, debugging)
       REPLY_DETAIL: ${REPLY_DETAIL:-minimal}
+      # off = skip the homepage fetch (used for the no-enrichment ablation)
+      ENRICHMENT: ${ENRICHMENT:-on}
       CRM_WEBHOOK_URL: ${CRM_WEBHOOK_URL:-http://sink:8080/hook/crm}
       SLACK_SALES_WEBHOOK_URL: ${SLACK_SALES_WEBHOOK_URL:-http://sink:8080/hook/slack-sales}
       SLACK_REVIEW_WEBHOOK_URL: ${SLACK_REVIEW_WEBHOOK_URL:-http://sink:8080/hook/slack-review}
