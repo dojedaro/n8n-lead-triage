@@ -343,7 +343,9 @@ if (process.argv.includes("--check")) {
   let current = "";
   try {
     current = read(OUT);
-  } catch {}
+  } catch {
+    // No file yet: treat as out of date.
+  }
   if (current.replace(/\r\n/g, "\n") !== out) {
     console.error(`${OUT} is out of date. Run: node scripts/build-workflow.mjs`);
     process.exit(1);

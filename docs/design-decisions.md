@@ -1,6 +1,6 @@
 # Design decisions and trade-offs
 
-*Each decision lists what I chose, what I didn't choose, and what it costs. These are the choices an interviewer is most likely to probe.*
+*Each decision lists what I chose, what I didn't choose, and what it costs. These are the choices a reviewer is most likely to question.*
 
 ## 1. Claude extracts signals; fixed rules pick the route
 
@@ -66,7 +66,7 @@
 
 **Risk:** fetching a URL a stranger typed in is a classic SSRF hole. The guard is allow-list style, and its known gaps (no DNS resolution, redirects, no page-size cap) are written down rather than hidden. In production the fetch should go through an egress proxy.
 
-**Unmeasured:** only 7 of 36 test leads had a homepage, and I didn't run a no-homepage comparison, so I can't claim a number for how much enrichment helps.
+**Measured, on a small sample:** with the homepage fetch switched off, 35 of 36 test leads stayed correct. The one that changed was t07 ("Need a quote for 45 agents"), which dropped from a fit score of 97 to 52 and missed the sales bar. Only 7 test leads have a homepage, so this shows the step can matter, not how often.
 
 ## 8. Minimal webhook reply
 
@@ -84,7 +84,7 @@
 
 ## 10. Model choice
 
-**Measured:** Opus 5.5 and Haiku 5.5 both scored 108/108 on the test set. Haiku cost about 1/40 as much ($0.00026 against $0.0105 per lead) and was faster (2.2 s against 3.3 s median for the whole workflow).
+**Measured:** Opus 5.5 and Haiku 5.5 both routed 36/36 test leads correctly in all 3 runs. Haiku cost about 1/40 as much ($0.00026 against $0.0105 per lead) and was faster (2.2 s against 3.3 s median for the whole workflow).
 
 **Decision:** keep Opus as the default for now and switch with one variable (`LLM_MODEL`). The test hit its ceiling, so it can't show whether Haiku holds up on harder, real traffic. With a harder eval in hand, Haiku would almost certainly be the right production choice for this task's volume and budget.
 

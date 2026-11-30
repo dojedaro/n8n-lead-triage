@@ -5,12 +5,22 @@
   "type": "module",
   "description": "n8n workflow that triages inbound leads: Claude extracts signals, fixed rules route them.",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "lint": "eslint .",
     "build": "node scripts/build-workflow.mjs",
     "check": "node scripts/build-workflow.mjs --check",
     "test": "node --test \"test/*.test.js\"",
     "e2e": "node eval/e2e-fake.mjs",
-    "eval": "node eval/run.mjs"
+    "eval": "node eval/run.mjs",
+    "replay": "node eval/threshold-replay.mjs",
+    "chart": "node scripts/plot-results.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.14.0"
   }
 }

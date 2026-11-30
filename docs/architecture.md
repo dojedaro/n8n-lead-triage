@@ -1,6 +1,6 @@
 # Architecture
 
-*For engineers and technical interviewers: what each node does, what data moves between them, and how failures are handled.*
+*For engineers and technical reviewers: what each node does, what data moves between them, and how failures are handled.*
 
 ![The workflow in the n8n editor](images/workflow-canvas.png)
 
@@ -155,7 +155,7 @@ All of this is in [`src/decide.js`](../src/decide.js), and all the numbers are i
 
 ## Security controls
 
-- **SSRF guard** on the homepage fetch, written in allow-list style (`isSafeUrl` in [`normalize.js`](../src/normalize.js)). It refuses non-http(s) schemes, private and metadata IPs, decimal/hex/octal IP forms, single-label and internal names, and trailing-dot tricks, with 22 bypass cases in the tests. Known gaps (no DNS resolution, redirects) are listed in the README.
+- **SSRF guard** on the homepage fetch, written in allow-list style (`isSafeUrl` in [`normalize.js`](../src/normalize.js)). It refuses non-http(s) schemes, private and metadata IPs, decimal/hex/octal IP forms, single-label and internal names, and trailing-dot tricks, with 22 blocked-URL cases in the tests, including encoded-IP and trailing-dot bypasses. Known gaps (no DNS resolution, redirects) are listed in the README.
 - **Prompt-injection hygiene:** stranger-typed text is fenced and `<`-escaped so it can't close the tags, the system prompt says to treat it as data, and the model never picks the route.
 - **Slack escaping:** `&`, `<` and `>` are escaped and lengths capped, so a form can't send `<!channel>` pings or disguised links.
 - **Minimal reply:** the submitter gets only the route, not the score, reason or evidence.

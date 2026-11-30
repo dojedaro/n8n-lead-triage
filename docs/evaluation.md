@@ -57,13 +57,24 @@ The gold label is the route a good sales-development lead would choose:
 
 ## Results (2026-11-30)
 
-| Router | Accuracy | 95% CI (per lead) | Hot-lead recall | Non-buyers to sales | Sent to review | Stable across 3 runs | Cost / lead | p50 latency |
-|---|---|---|---|---|---|---|---|---|
-| Claude Opus 5.5 + rules | 108/108 | 90–100% | 10/10 | 0 | 0 | 36/36 | $0.0105 | 3.3 s |
-| Claude Haiku 5.5 + rules | 108/108 | 90–100% | 10/10 | 0 | 0 | 36/36 | $0.00026 | 2.2 s |
-| Keyword baseline | 27/36 (75%) | 59–86% | 5/10 | 1 | n/a | n/a | $0 | n/a |
+| Router | Leads correct (all 3 runs) | Runs correct | 95% CI (per lead) | Hot leads reaching sales | Wrong leads to sales | Sent to review | Stable across 3 runs | Cost / lead | p50 latency |
+|---|---|---|---|---|---|---|---|---|---|
+| Claude Opus 5.5 + rules | 36/36 | 108/108 | 90–100% | 10/10 | 0 | 0 | 36/36 | $0.0105 | 3.3 s |
+| Claude Haiku 5.5 + rules | 36/36 | 108/108 | 90–100% | 10/10 | 0 | 0 | 36/36 | $0.00026 | 2.2 s |
+| Claude Haiku 5.5 + rules, no homepage | 35/36 | 105/108 | 86–99% | 9/10 | 0 | 0 | 36/36 | $0.00025 | 2.0 s |
+| Keyword baseline v2 (post-hoc) | 30/36 | n/a | 68–92% | 7/10 | 1 | 2 | n/a | $0 | n/a |
+| Keyword baseline (frozen) | 27/36 | n/a | 59–86% | 5/10 | 1 | 0 | n/a | $0 | n/a |
 
-Dev split (Opus 5.5, 1 run): 12/12 correct; the keyword baseline got 11/12. Average model usage per lead (Opus): about 1,530 input and 220 output tokens. Raw files: [`eval/results/`](../eval/results).
+Dev split (Opus 5.5, 1 run): 12/12 correct; the frozen keyword baseline got 11/12, and v2 also 11/12.
+
+### Experiments added after the first review
+
+These ran after the main eval, at the suggestion of a review committee. Each is labeled for what it is.
+
+- **No-homepage ablation** (Haiku 5.5, homepage fetch switched off with `ENRICHMENT=off`, 36 leads × 3, $0.027). 35 of 36 leads stayed correct. The one that changed was t07, "Need a quote for 45 agents. Starting in January.", in all 3 runs: without the homepage (Formly, a 150-person SaaS company) its fit score fell from 97 to 52 and it went to nurture. The homepage also changed the size estimate on t03 and lowered scores on t01 and t02 without changing their routes. Only 7 test leads have a homepage, so this shows the step can matter, not how often. Saved as `2026-11-30-haiku-5-5-no-homepage.*`, with code version and settings recorded.
+- **Keyword baseline v2** ([`src/baseline-v2.js`](../src/baseline-v2.js), $0). Written after seeing which test leads the frozen baseline missed, so it is an optimistic upper bound for keyword rules, not a blind baseline. It counts any language in the length check, sends non-English to a human, adds buying and vendor phrases, and allows senior titles on free email. It reached 30/36 on test (11/12 on dev). It still kept 3 hot leads from sales and sent a hospital doing early research (t13) to sales. It was frozen at its first score; tuning it further on the test set would only measure overfitting.
+- **Threshold replay** ([`eval/threshold-replay.mjs`](../eval/threshold-replay.mjs), $0). Re-scores the saved runs at sales thresholds of 50–90 using the fit scores the model already produced. Thresholds 60–80 route every test lead correctly on both models. At 90, Opus drops 4 of 30 hot-lead runs; at 50, Haiku sends 3 runs of a non-buyer to sales. Table: [`eval/results/threshold-replay.md`](../eval/results/threshold-replay.md).
+- **Not done:** a second labeler. Having Claude relabel leads that Claude then routes would be circular; only a human second labeler would give a meaningful agreement number. Average model usage per lead (Opus): about 1,530 input and 220 output tokens. Raw files: [`eval/results/`](../eval/results).
 
 ### Where the keyword baseline went wrong
 
@@ -90,7 +101,7 @@ Claude + rules got all of these right in all 3 runs with both models. Two exampl
 - **A difference between models.** Both hit 100%, so the set is too easy to separate them. "Haiku matches Opus" holds only for this set.
 - **Agreement between labelers.** There was one labeler and no second opinion.
 - **Per-class or per-language performance.** Class counts are 5 to 12, and there are 3 non-English leads.
-- **The value of enrichment.** Only 7 of 36 test leads had a homepage, and there was no run without homepages.
+- **How much enrichment helps in general.** Only 7 of 36 test leads had a homepage; the ablation found one lead that changed route without it.
 - **Behavior under load.** Leads were sent one at a time.
 - **Business impact.** Routing accuracy stands in for what matters: time to first touch, meeting rate on `sales_now` leads, and rep time wasted on bad alerts.
 - **Robustness after the security changes.** After the eval, a review led to changes that don't touch routing (SSRF guard, Slack escaping, minimal reply, failure alerts, a shorter API timeout). The $0 end-to-end test was rerun; the paid eval was not.
@@ -99,7 +110,7 @@ Claude + rules got all of these right in all 3 runs with both models. Two exampl
 
 1. **Real data:** 300–500 anonymized form submissions from a real inbound queue, labeled by two people from the sales team, with agreement (Cohen's kappa) reported.
 2. **Harder synthetic cases:** genuinely ambiguous intent, mixed signals, injection hidden in the homepage text, and very long or empty messages.
-3. **Ablations:** with and without the homepage, and Haiku against Opus once there is headroom.
+3. **Ablations at scale:** the no-homepage test on many more leads with real homepages, and Haiku against Opus once there is headroom.
 4. **A cost-of-error view:** weight a missed hot lead against a wasted rep ping, using the sales team's own numbers, and pick the threshold from that curve instead of the fixed 70.
 
 ## Reproduce

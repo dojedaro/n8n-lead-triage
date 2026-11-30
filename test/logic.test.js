@@ -219,3 +219,13 @@ test("built workflow is up to date and wires every node", () => {
   const reply = wf.nodes.find((n) => n.name === "Reply with decision");
   assert.match(reply.parameters.responseBody, /REPLY_DETAIL === 'full'/, "reply is minimal by default");
 });
+
+test("baseline v2: counts non-ASCII text and sends non-English to a human", async () => {
+  const { baselineV2Route } = await import("../src/baseline-v2.js");
+  const b = (message, over = {}) => baselineV2Route({ email: "a@co.example", employees: "201-1000", message, ...over });
+  assert.equal(b("안녕하세요, 데모 가능할까요? 다음 달까지 도입 검토 중입니다."), "human_review");
+  assert.equal(b("Leadership approved budget this quarter. Who do I talk to?"), "sales_now");
+  assert.equal(b("We help SaaS teams book a demo with our platform"), "disqualify");
+  assert.equal(b("Need a quote", { email: "ceo@gmail.com", job_title: "CEO" }), "sales_now");
+  assert.equal(b("asdf"), "disqualify");
+});
