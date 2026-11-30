@@ -8,6 +8,21 @@ An [n8n](https://n8n.io) workflow for a growth team. It takes every inbound "con
 
 The import-ready workflow is [`workflows/lead-triage.json`](workflows/lead-triage.json).
 
+![The workflow in the n8n editor](docs/images/workflow-canvas.png)
+*The workflow running in n8n 2.49.8 (18 nodes). Screenshot from the local Docker setup in this repo.*
+
+## For reviewers
+
+| Read this | If you want |
+|---|---|
+| [Overview](docs/overview.md) | The problem, what it does, and the results, in plain language (5 min) |
+| [Architecture](docs/architecture.md) | Every node, the data passed between them, failure handling, security controls |
+| [Design decisions](docs/design-decisions.md) | The 11 main choices, what I didn't choose, and what each costs |
+| [Evaluation](docs/evaluation.md) | How the test set was built and labeled, metrics, per-lead results, limits, the next eval |
+| [Production notes](docs/production.md) | Connecting real Slack and a CRM, a go-live checklist, running costs, what to monitor |
+
+**What this project demonstrates:** growth-ops workflow design in n8n; using an LLM for the language understanding while keeping the decision in auditable rules; structured outputs with validation and a human fallback on every failure; an eval with a frozen test set, a baseline and honest limits; SSRF and prompt-injection controls; and tested, CI-checked workflow code (16 unit tests, plus 10 end-to-end checks in real n8n on every push).
+
 ## Why it's built this way
 
 Inbound demo requests lose value the longer they wait, and inbound forms carry a lot of noise (vendors pitching, job seekers, students, spam). Keyword rules can't tell "can we demo *our* SEO tool to you?" from "can we see a demo?". An LLM can, but an LLM picking routes on its own is hard to audit and easy to steer through the form. So the work is split:
