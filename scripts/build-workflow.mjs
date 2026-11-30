@@ -215,7 +215,7 @@ const nodes = [
     "={{ JSON.stringify($json.crm) }}",
     { node: { onError: "continueErrorOutput" } },
   ),
-  deliveryAlert("crm-failed", "Alert: CRM write failed", [2200, 420], "CRM write failed"),
+  deliveryAlert("crm-failed", "Alert: CRM write failed", [1980, 460], "CRM write failed"),
   {
     id: "switch",
     name: "Route",

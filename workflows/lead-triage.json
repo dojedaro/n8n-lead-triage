@@ -266,8 +266,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2200,
-        420
+        1980,
+        460
       ],
       "parameters": {
         "method": "POST",
