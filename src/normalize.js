@@ -45,7 +45,7 @@ function isPublicIPv4(host) {
 // Parses with a regex, not new URL(): n8n's Code-node sandbox may not
 // provide the URL class, and then every site would look unsafe.
 export function isSafeUrl(url, { blockedHosts = [], allowHosts = [] } = {}) {
-  const m = typeof url === "string" && url.match(/^(https?):\/\/(?:[^@\/?#]*@)?(\[[^\]]*\]|[^:\/?#]+)(?::(\d+))?(?:[\/?#]|$)/i);
+  const m = typeof url === "string" && url.match(/^(https?):\/\/(?:[^@/?#]*@)?(\[[^\]]*\]|[^:/?#]+)(?::(\d+))?(?:[/?#]|$)/i);
   if (!m) return false;
   const host = m[2].toLowerCase();
   if (!host || host.endsWith(".") || host.startsWith("[")) return false;

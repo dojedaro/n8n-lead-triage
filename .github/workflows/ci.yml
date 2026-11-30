@@ -12,11 +12,19 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install (lockfile)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Workflow JSON matches src/ and config/
         run: npm run check
       - name: Unit tests

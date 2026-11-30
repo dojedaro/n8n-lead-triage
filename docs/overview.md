@@ -1,6 +1,6 @@
 # Overview: what this project is, in plain language
 
-*For recruiters, hiring managers and anyone who wants the idea without the code. About a 5-minute read.*
+*For non-technical readers who want the idea without the code. About a 5-minute read.*
 
 ## The problem
 
@@ -52,11 +52,12 @@ This matters for three reasons:
 
 I tested it on 48 example leads that I wrote to cover the real mix: buyers, tire-kickers, vendors, job seekers, students, existing customers, spam, and messages in Korean and Spanish. 12 were used while building, and 36 were held back as the test. Each test lead went through the real workflow 3 times.
 
-| Approach | Correct | Hot leads missed (of 10) | Cost per lead |
+| Approach | Leads routed correctly (all 3 runs) | Hot leads missed (of 10) | Cost per lead |
 |---|---|---|---|
-| This workflow with Claude Opus 5.5 (Anthropic's large model) | 108 / 108 | 0 | about 1 cent |
-| This workflow with Claude Haiku 5.5 (Anthropic's small, cheap model) | 108 / 108 | 0 | about 0.03 cents |
+| This workflow with Claude Opus 5.5 (Anthropic's large model) | 36 / 36 | 0 | about 1 cent |
+| This workflow with Claude Haiku 5.5 (Anthropic's small, cheap model) | 36 / 36 | 0 | about 0.03 cents |
 | Keyword rules (the usual quick fix) | 27 / 36 (75%) | 5 | free |
+| Better keyword rules, written after seeing those misses | 30 / 36 (83%) | 3 | free |
 
 **What these numbers do and don't mean.** They show the approach handles the tricky patterns that keyword rules miss. They do **not** show how it would score on a real company's inbox: I wrote the test leads myself, there are only 36, and both AI models got everything right, which means the test was too easy to tell them apart. The honest next step is a test on a few hundred real, anonymized form submissions labeled by a salesperson. The [evaluation write-up](evaluation.md) covers this in detail.
 
@@ -68,7 +69,7 @@ I tested it on 48 example leads that I wrote to cover the real mix: buyers, tire
 | Claude calls in the test | Real API calls (total cost about $1.30) |
 | Company homepages in the test | Simulated. The companies are fictional, and their homepages are served by a small local server. |
 | Slack and CRM | Simulated by the same local server, which records what would have been sent. Connecting real Slack is one setting (the address of a Slack channel's incoming webhook); a real CRM needs its connection wired in ([production notes](production.md)). |
-| Automated checks | 16 automated tests of the logic, plus 10 end-to-end checks (each sends a test lead through the whole running workflow and checks every step) that run automatically on every code change, at no cost |
+| Automated checks | A code-style checker (linter), 17 automated tests of the logic, plus 10 end-to-end checks (each sends a test lead through the whole running workflow and checks every step) that run automatically on every code change, at no cost |
 
 ## Where to go next
 

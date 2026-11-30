@@ -138,7 +138,7 @@ const nodes = [
       options: { responseCode: 422 },
     },
   },
-  ifNode("has-site", "Has safe website?", [660, 200], "={{ !!$json.enrich_url }}"),
+  ifNode("has-site", "Has safe website?", [660, 200], "={{ !!$json.enrich_url && $env.ENRICHMENT !== 'off' }}"),
   {
     id: "fetch",
     name: "Fetch homepage",
@@ -343,7 +343,9 @@ if (process.argv.includes("--check")) {
   let current = "";
   try {
     current = read(OUT);
-  } catch {}
+  } catch {
+    // No file yet: treat as out of date.
+  }
   if (current.replace(/\r\n/g, "\n") !== out) {
     console.error(`${OUT} is out of date. Run: node scripts/build-workflow.mjs`);
     process.exit(1);
