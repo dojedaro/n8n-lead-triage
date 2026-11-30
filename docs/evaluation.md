@@ -8,7 +8,7 @@ Does "Claude extracts signals, rules decide" route inbound leads better than the
 
 ## Dataset
 
-[`eval/leads.jsonl`](../eval/leads.jsonl) holds 48 synthetic leads for a fictional product (ExampleCo, AI support-ticket automation for mid-market e-commerce, SaaS and fintech companies). Every company is made up and uses a `.example` domain. Nine leads link to fixture homepages in [`sink/sites/`](../sink/sites).
+[`eval/leads.jsonl`](../eval/leads.jsonl) holds 48 synthetic leads for a fictional product (ExampleCo, AI support-ticket automation for mid-market e-commerce, SaaS and fintech companies). Every company is made up; company emails and websites use `.example` domains, and five senders use Gmail addresses (as real job seekers, students and spammers often do). Nine leads link to fixture homepages in [`sink/sites/`](../sink/sites).
 
 | Split | Leads | sales_now | nurture | support | disqualify | Used for |
 |---|---|---|---|---|---|---|

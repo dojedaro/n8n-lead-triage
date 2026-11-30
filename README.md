@@ -45,8 +45,10 @@ flowchart LR
   B --> C[Claude: extract signals<br/>JSON schema output]
   C --> D[Decide route<br/>fixed rules]
   D --> CRM[CRM upsert]
-  CRM --> SW{Route}
+  CRM -->|error| A1[Alert review channel] --> SW
+  CRM -->|ok| SW{Route}
   SW -->|sales_now| SL1[Slack: hot lead]
+  SL1 -->|error| A2[Alert review channel] --> OK
   SW -->|human_review| SL2[Slack: needs review]
   SW -->|nurture / support / disqualify| OK[Reply with decision]
   SL1 --> OK
@@ -55,7 +57,7 @@ flowchart LR
 
 ### What a decision looks like
 
-A real output from the Opus run, lightly reformatted (test lead t04: a COO writing from Gmail because the company domain is being migrated; keyword rules sent this hot lead to nurture):
+A real output from the Opus run (test lead t04: a COO writing from Gmail because the company domain is being migrated; keyword rules sent this hot lead to nurture). Shown in the current Slack format: the eval ran before Slack escaping was added, so the saved text used a `mailto:` link instead of the plain email:
 
 ```text
 :fire: Hot lead: Grace Liu, COO, Kettle & Crate (grace.liu.coo@gmail.com) · score 105
@@ -96,7 +98,7 @@ The interval counts distinct leads, not runs, because three runs of the same lea
 - **The homepage fetch has an allow-list-style SSRF guard.** It accepts only http/https with a strict public IPv4 or a multi-label DNS name. It refuses decimal, hex and octal IP forms, single-label and `.internal`/`.local` names, and trailing-dot tricks (22 bypass cases in the tests). It does not resolve DNS, and n8n follows up to 3 redirects, so a public name that points or redirects to a private address would get through. Page size isn't capped either. In production, run the fetch through an egress proxy. (`sink` is allow-listed only so the demo can serve fixture pages.)
 - **Slack and the CRM are stand-ins.** In this repo they are generic JSON webhooks captured by a local mock (`sink/`). Pointing them at real Slack incoming webhooks works as is. A real CRM (HubSpot, Salesforce) would need its upsert endpoint, or n8n's built-in node, in place of the generic POST.
 - **The webhook has no auth or rate limit**, and every POST costs a model call. Put it behind the form backend, or add a shared-secret header and a rate limit, before exposing it.
-- **It answers synchronously.** The form waits for the model call: about 2 to 3 s typically, and about a minute in the worst case (2 attempts with a 30 s timeout). At volume, reply at once and process in a second workflow.
+- **It answers synchronously.** The form waits for the model call: about 2 to 5 s typically (median 3.3 s on Opus, 2.2 s on Haiku), and about a minute in the worst case (2 attempts with a 30 s timeout). At volume, reply at once and process in a second workflow.
 - **"Existing customer" is self-declared.** A message claiming to be a customer who wants more seats goes straight to `sales_now` without the score bar, and nothing checks the CRM. A CRM lookup before routing is the fix.
 - **Failure alerting stops at Slack.** If the CRM write or the hot-lead alert fails after retries, the review channel is alerted (tested end to end). If that alert also fails, nothing else catches it. Retries also fire on 4xx errors, where they can't help.
 - **The model alias can drift.** `claude-opus-5-5` is not pinned to a snapshot, so rerun the eval when the model changes.

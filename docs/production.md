@@ -8,7 +8,7 @@
 |---|---|---|
 | `SLACK_SALES_WEBHOOK_URL`, `SLACK_REVIEW_WEBHOOK_URL` → local sink | Slack incoming webhooks | Set the two URLs. The payload is already Slack's `{ "text": ... }` format with mrkdwn escaping. |
 | `CRM_WEBHOOK_URL` → local sink | HubSpot, Salesforce, … | Replace the **CRM: upsert contact** node with n8n's built-in HubSpot or Salesforce node (upsert by email), mapping fields from `$json.crm`. `lifecycle_stage` needs a small mapping to the CRM's own values (in HubSpot, `sql` → `salesqualifiedlead`, `mql` → `marketingqualifiedlead`). |
-| `ANTHROPIC_API_KEY` from the environment | n8n credential | Create a Header Auth credential (`x-api-key`) and select it on **Claude: extract signals**. Then set `N8N_BLOCK_ENV_ACCESS_IN_NODE` back to `true`. |
+| `ANTHROPIC_API_KEY` from the environment | n8n credential | Create a Header Auth credential (`x-api-key`) and select it on **Claude: extract signals**. Leave `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` for now: seven other expressions still read `$env` (`ANTHROPIC_BASE_URL`, `LLM_MODEL`, the CRM and Slack URLs, `REPLY_DETAIL`). To lock env access down, move those values into credentials or hard-code them in the nodes first, then set the flag to `true`. |
 | `sink` in `enrichment.allowHosts` | (none) | Remove it from `config/policy.json` and rebuild. |
 | Fixture homepages | Real websites | Route the **Fetch homepage** node through an egress proxy that blocks private address ranges after DNS resolution and caps response size. |
 

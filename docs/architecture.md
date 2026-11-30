@@ -145,10 +145,10 @@ All of this is in [`src/decide.js`](../src/decide.js), and all the numbers are i
 
 | What fails | What happens | Tested by |
 |---|---|---|
-| Form missing email or message | 422 reply, no model call | e2e |
-| Homepage down, slow or blocked | Lead continues without enrichment; `enrichment_error` records why | e2e (SSRF case), unit |
+| Form missing email or message | 422 reply, no model call | e2e (invalid email), unit (both) |
+| Homepage down, slow or blocked | Lead continues without enrichment; `enrichment_error` records why | e2e and unit cover the *blocked* case only; a down or slow site is not tested |
 | Claude API error or timeout (after 2 attempts) | `human_review` + review alert | e2e (fake 500), unit |
-| Refusal, `max_tokens` cut-off, invalid JSON, schema violation | `human_review` + review alert | unit (all five), e2e (schema) |
+| Refusal, `max_tokens` cut-off, invalid JSON, no text, schema violation | `human_review` + review alert | unit (7 failure cases, incl. API error and empty response), e2e (schema violation) |
 | CRM write fails (after 3 attempts) | Review channel alerted, routing continues | e2e (fake CRM outage) |
 | Hot-lead Slack alert fails | Review channel alerted | unit (wiring check) |
 | The review alert itself fails | Not caught (disclosed in the README) | n/a |
