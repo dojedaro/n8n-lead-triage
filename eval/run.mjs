@@ -2,7 +2,7 @@
 // scores the routes against the gold labels, and compares with the keyword
 // baseline. Start the stack first: scripts/up.sh (needs ANTHROPIC_API_KEY).
 //
-//   node eval/run.mjs --label opus-5-5 [--repeats 3] [--split test|dev|all]
+//   node eval/run.mjs --label opus-5-5 [--repeats 3] [--split test|dev|hard|all] [--ids t07,h03]
 //
 // Writes eval/results/<date>-<label>.json (every response) and .md (summary).
 
@@ -34,6 +34,9 @@ const leads = readFileSync(new URL("./leads.jsonl", import.meta.url), "utf8")
   .filter(Boolean)
   .map((l) => JSON.parse(l))
   .filter((l) => split === "all" || l.split === split);
+// --ids t07,h03 limits the run to those leads (e.g. rerun only another model's misses).
+const onlyIds = args.ids ? new Set(args.ids.split(",")) : null;
+if (onlyIds) leads.splice(0, leads.length, ...leads.filter((l) => onlyIds.has(l.id)));
 
 async function runOne(item) {
   const t0 = performance.now();
