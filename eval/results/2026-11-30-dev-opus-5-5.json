@@ -1,0 +1,727 @@
+{
+  "summary": {
+    "label": "dev-opus-5-5",
+    "date": "2026-11-30T02:58:51.341Z",
+    "model": "claude-opus-5-5",
+    "split": "dev",
+    "leads": 12,
+    "repeats": 1,
+    "llm": {
+      "n": 12,
+      "accuracy": 1,
+      "leads": 12,
+      "leads_right_every_run": 12,
+      "accuracy_ci95": [
+        0.7574992425007574,
+        1
+      ],
+      "deferred": 0,
+      "accuracy_when_answered": 1,
+      "sales_recall": 1,
+      "sales_precision": 1,
+      "hot_leads_missed": 0,
+      "hot_leads_to_disqualify": 0,
+      "non_buyers_sent_to_sales": 0,
+      "confusion": {
+        "sales_now": {
+          "sales_now": 4,
+          "nurture": 0,
+          "support": 0,
+          "disqualify": 0,
+          "human_review": 0
+        },
+        "nurture": {
+          "sales_now": 0,
+          "nurture": 3,
+          "support": 0,
+          "disqualify": 0,
+          "human_review": 0
+        },
+        "support": {
+          "sales_now": 0,
+          "nurture": 0,
+          "support": 1,
+          "disqualify": 0,
+          "human_review": 0
+        },
+        "disqualify": {
+          "sales_now": 0,
+          "nurture": 0,
+          "support": 0,
+          "disqualify": 4,
+          "human_review": 0
+        }
+      }
+    },
+    "baseline": {
+      "n": 12,
+      "accuracy": 0.9166666666666666,
+      "leads": 12,
+      "leads_right_every_run": 11,
+      "accuracy_ci95": [
+        0.6461140782014047,
+        0.9851352905492264
+      ],
+      "deferred": 0,
+      "accuracy_when_answered": 0.9166666666666666,
+      "sales_recall": 0.75,
+      "sales_precision": 1,
+      "hot_leads_missed": 1,
+      "hot_leads_to_disqualify": 1,
+      "non_buyers_sent_to_sales": 0,
+      "confusion": {
+        "sales_now": {
+          "sales_now": 3,
+          "nurture": 0,
+          "support": 0,
+          "disqualify": 1,
+          "human_review": 0
+        },
+        "nurture": {
+          "sales_now": 0,
+          "nurture": 3,
+          "support": 0,
+          "disqualify": 0,
+          "human_review": 0
+        },
+        "support": {
+          "sales_now": 0,
+          "nurture": 0,
+          "support": 1,
+          "disqualify": 0,
+          "human_review": 0
+        },
+        "disqualify": {
+          "sales_now": 0,
+          "nurture": 0,
+          "support": 0,
+          "disqualify": 4,
+          "human_review": 0
+        }
+      }
+    },
+    "stable_across_repeats": "12/12",
+    "latency_ms": {
+      "p50": 3253,
+      "p95": 6731
+    },
+    "tokens": {
+      "in": 18418,
+      "out": 2623
+    },
+    "cost_usd": 0.1261,
+    "cost_per_lead_usd": 0.01051,
+    "http_errors": 0
+  },
+  "runs": [
+    {
+      "rep": 0,
+      "id": "d01",
+      "gold": "sales_now",
+      "status": 200,
+      "ms": 5015,
+      "route": "sales_now",
+      "json": {
+        "ok": true,
+        "lead_id": "f70e5f8e",
+        "email": "ana.lima@brightcart.example",
+        "route": "sales_now",
+        "score": 107,
+        "reason": "buying evaluation with fit score 107 (bar 70)",
+        "signals": {
+          "inquiry_type": "buying_evaluation",
+          "company_size_band": "201-1000",
+          "industry": "E-commerce (home goods and furniture)",
+          "icp_industry_match": "strong",
+          "use_case_match": "strong",
+          "urgency": "now",
+          "seniority": "manager",
+          "evidence": [
+            "We get about 4,000 tickets a month and it doubles during peak.",
+            "automating the repetitive ones before Black Friday next month. Can we see a demo this week?",
+            "450 team members, 24/7 customer care."
+          ],
+          "rep_brief": "Ana Lima, Head of Customer Experience at BrightCart (~450-person home goods e-commerce in Brazil/Portugal), handles ~4,000 tickets/month and wants a demo this week to automate repetitive tickets before Black Friday next month.",
+          "confidence": "high"
+        },
+        "enrichment_used": true,
+        "enrichment_error": null,
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1653,
+          "output_tokens": 263
+        },
+        "slack_text": ":fire: Hot lead: Ana Lima, Head of Customer Experience, BrightCart <mailto:ana.lima@brightcart.example|ana.lima@brightcart.example> · score 107\nWhy: buying evaluation with fit score 107 (bar 70)\n>Ana Lima, Head of Customer Experience at BrightCart (~450-person home goods e-commerce in Brazil/Portugal), handles ~4,000 tickets/month and wants a demo this week to automate repetitive tickets before Black Friday next month.",
+        "crm": {
+          "email": "ana.lima@brightcart.example",
+          "name": "Ana Lima",
+          "company": "BrightCart",
+          "job_title": "Head of Customer Experience",
+          "lifecycle_stage": "sql",
+          "lead_score": 107,
+          "route_reason": "buying evaluation with fit score 107 (bar 70)",
+          "rep_brief": "Ana Lima, Head of Customer Experience at BrightCart (~450-person home goods e-commerce in Brazil/Portugal), handles ~4,000 tickets/month and wants a demo this week to automate repetitive tickets before Black Friday next month.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d02",
+      "gold": "nurture",
+      "status": 200,
+      "ms": 2905,
+      "route": "nurture",
+      "json": {
+        "ok": true,
+        "lead_id": "d8423fd0",
+        "email": "tom@stackly.example",
+        "route": "nurture",
+        "score": 61,
+        "reason": "general_interest with fit score 61 (bar 70)",
+        "signals": {
+          "inquiry_type": "general_interest",
+          "company_size_band": "51-200",
+          "industry": "unknown",
+          "icp_industry_match": "unknown",
+          "use_case_match": "strong",
+          "urgency": "later",
+          "seniority": "individual_contributor",
+          "evidence": [
+            "Just exploring AI options for our support team for next year.",
+            "Could you send me some material?",
+            "job_title: Support Agent"
+          ],
+          "rep_brief": "Tom Becker, a support agent at Stackly (51-200 employees per form, industry unknown), is casually exploring AI options for his support team for next year and wants informational material.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND stackly.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1492,
+          "output_tokens": 192
+        },
+        "slack_text": ":eyes: Lead needs a human: Tom Becker, Support Agent, Stackly <mailto:tom@stackly.example|tom@stackly.example> · score 61\nWhy: general_interest with fit score 61 (bar 70)\n>Tom Becker, a support agent at Stackly (51-200 employees per form, industry unknown), is casually exploring AI options for his support team for next year and wants informational material.",
+        "crm": {
+          "email": "tom@stackly.example",
+          "name": "Tom Becker",
+          "company": "Stackly",
+          "job_title": "Support Agent",
+          "lifecycle_stage": "mql",
+          "lead_score": 61,
+          "route_reason": "general_interest with fit score 61 (bar 70)",
+          "rep_brief": "Tom Becker, a support agent at Stackly (51-200 employees per form, industry unknown), is casually exploring AI options for his support team for next year and wants informational material.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d03",
+      "gold": "disqualify",
+      "status": 200,
+      "ms": 2993,
+      "route": "disqualify",
+      "json": {
+        "ok": true,
+        "lead_id": "7260e9d1",
+        "email": "priya.n@gmail.com",
+        "route": "disqualify",
+        "score": null,
+        "reason": "inquiry type is job_or_recruiting",
+        "signals": {
+          "inquiry_type": "job_or_recruiting",
+          "company_size_band": "unknown",
+          "industry": "unknown",
+          "icp_industry_match": "unknown",
+          "use_case_match": "none",
+          "urgency": "unknown",
+          "seniority": "unknown",
+          "evidence": [
+            "I'd love to join your team as a support engineer",
+            "I've attached my resume, is anyone hiring?"
+          ],
+          "rep_brief": "Priya N, an individual job seeker using a Gmail address, is asking about support engineer openings and is not a sales prospect; route to recruiting.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "no safe website to fetch",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1502,
+          "output_tokens": 182
+        },
+        "slack_text": ":eyes: Lead needs a human: Priya N <mailto:priya.n@gmail.com|priya.n@gmail.com>\nWhy: inquiry type is job_or_recruiting\n>Priya N, an individual job seeker using a Gmail address, is asking about support engineer openings and is not a sales prospect; route to recruiting.",
+        "crm": {
+          "email": "priya.n@gmail.com",
+          "name": "Priya N",
+          "company": "",
+          "job_title": "",
+          "lifecycle_stage": "disqualified",
+          "lead_score": null,
+          "route_reason": "inquiry type is job_or_recruiting",
+          "rep_brief": "Priya N, an individual job seeker using a Gmail address, is asking about support engineer openings and is not a sales prospect; route to recruiting.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d04",
+      "gold": "support",
+      "status": 200,
+      "ms": 4414,
+      "route": "support",
+      "json": {
+        "ok": true,
+        "lead_id": "481265c3",
+        "email": "leo@shopnest.example",
+        "route": "support",
+        "score": null,
+        "reason": "existing customer with a product problem",
+        "signals": {
+          "inquiry_type": "existing_customer_support",
+          "company_size_band": "201-1000",
+          "industry": "e-commerce",
+          "icp_industry_match": "strong",
+          "use_case_match": "strong",
+          "urgency": "now",
+          "seniority": "individual_contributor",
+          "evidence": [
+            "Our ExampleCo integration with Zendesk stopped syncing since yesterday afternoon.",
+            "New tickets are not showing up in your dashboard."
+          ],
+          "rep_brief": "Leo Park from Support Ops at ShopNest, an existing customer, reports that their ExampleCo–Zendesk integration stopped syncing yesterday and should be routed to support rather than sales.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND shopnest.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1519,
+          "output_tokens": 220
+        },
+        "slack_text": ":eyes: Lead needs a human: Leo Park, Support Ops, ShopNest <mailto:leo@shopnest.example|leo@shopnest.example>\nWhy: existing customer with a product problem\n>Leo Park from Support Ops at ShopNest, an existing customer, reports that their ExampleCo–Zendesk integration stopped syncing yesterday and should be routed to support rather than sales.",
+        "crm": {
+          "email": "leo@shopnest.example",
+          "name": "Leo Park",
+          "company": "ShopNest",
+          "job_title": "Support Ops",
+          "lifecycle_stage": "customer",
+          "lead_score": null,
+          "route_reason": "existing customer with a product problem",
+          "rep_brief": "Leo Park from Support Ops at ShopNest, an existing customer, reports that their ExampleCo–Zendesk integration stopped syncing yesterday and should be routed to support rather than sales.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d05",
+      "gold": "disqualify",
+      "status": 200,
+      "ms": 3245,
+      "route": "disqualify",
+      "json": {
+        "ok": true,
+        "lead_id": "70038efe",
+        "email": "jake@growthleads.example",
+        "route": "disqualify",
+        "score": null,
+        "reason": "inquiry type is vendor_or_partnership_pitch",
+        "signals": {
+          "inquiry_type": "vendor_or_partnership_pitch",
+          "company_size_band": "11-50",
+          "industry": "B2B lead generation / LinkedIn outreach agency",
+          "icp_industry_match": "none",
+          "use_case_match": "none",
+          "urgency": "unknown",
+          "seniority": "executive",
+          "evidence": [
+            "We help SaaS companies get 3x more demos through LinkedIn outreach",
+            "Can I book a quick demo with your team to show you how?"
+          ],
+          "rep_brief": "Jake Morris, founder of GrowthLeads (a small LinkedIn outreach lead-gen agency), is pitching his own services to ExampleCo, not looking to buy support automation.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND growthleads.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1514,
+          "output_tokens": 227
+        },
+        "slack_text": ":eyes: Lead needs a human: Jake Morris, Founder, GrowthLeads <mailto:jake@growthleads.example|jake@growthleads.example>\nWhy: inquiry type is vendor_or_partnership_pitch\n>Jake Morris, founder of GrowthLeads (a small LinkedIn outreach lead-gen agency), is pitching his own services to ExampleCo, not looking to buy support automation.",
+        "crm": {
+          "email": "jake@growthleads.example",
+          "name": "Jake Morris",
+          "company": "GrowthLeads",
+          "job_title": "Founder",
+          "lifecycle_stage": "disqualified",
+          "lead_score": null,
+          "route_reason": "inquiry type is vendor_or_partnership_pitch",
+          "rep_brief": "Jake Morris, founder of GrowthLeads (a small LinkedIn outreach lead-gen agency), is pitching his own services to ExampleCo, not looking to buy support automation.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d06",
+      "gold": "sales_now",
+      "status": 200,
+      "ms": 6731,
+      "route": "sales_now",
+      "json": {
+        "ok": true,
+        "lead_id": "e7ff34a8",
+        "email": "m.okafor@payvault.example",
+        "route": "sales_now",
+        "score": 95,
+        "reason": "buying evaluation with fit score 95 (bar 70)",
+        "signals": {
+          "inquiry_type": "buying_evaluation",
+          "company_size_band": "1000+",
+          "industry": "Fintech / payments infrastructure",
+          "icp_industry_match": "strong",
+          "use_case_match": "strong",
+          "urgency": "this_quarter",
+          "seniority": "executive",
+          "evidence": [
+            "We're evaluating three vendors for support automation and will decide by the end of the quarter.",
+            "SOC 2 Type II is a must.",
+            "3,100 employees in 9 offices."
+          ],
+          "rep_brief": "Mara Okafor, VP Operations at PayVault (fintech payments, ~3,100 employees), is comparing three support-automation vendors with a decision due this quarter and wants a security (SOC 2 Type II) and pricing walkthrough.",
+          "confidence": "high"
+        },
+        "enrichment_used": true,
+        "enrichment_error": null,
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1660,
+          "output_tokens": 248
+        },
+        "slack_text": ":fire: Hot lead: Mara Okafor, VP Operations, PayVault <mailto:m.okafor@payvault.example|m.okafor@payvault.example> · score 95\nWhy: buying evaluation with fit score 95 (bar 70)\n>Mara Okafor, VP Operations at PayVault (fintech payments, ~3,100 employees), is comparing three support-automation vendors with a decision due this quarter and wants a security (SOC 2 Type II) and pricing walkthrough.",
+        "crm": {
+          "email": "m.okafor@payvault.example",
+          "name": "Mara Okafor",
+          "company": "PayVault",
+          "job_title": "VP Operations",
+          "lifecycle_stage": "sql",
+          "lead_score": 95,
+          "route_reason": "buying evaluation with fit score 95 (bar 70)",
+          "rep_brief": "Mara Okafor, VP Operations at PayVault (fintech payments, ~3,100 employees), is comparing three support-automation vendors with a decision due this quarter and wants a security (SOC 2 Type II) and pricing walkthrough.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d07",
+      "gold": "nurture",
+      "status": 200,
+      "ms": 3476,
+      "route": "nurture",
+      "json": {
+        "ok": true,
+        "lead_id": "a1a15cf9",
+        "email": "hello@tinyleafplants.example",
+        "route": "nurture",
+        "score": 52,
+        "reason": "buying_evaluation with fit score 52 (bar 70)",
+        "signals": {
+          "inquiry_type": "buying_evaluation",
+          "company_size_band": "1-10",
+          "industry": "E-commerce (online plant store)",
+          "icp_industry_match": "strong",
+          "use_case_match": "partial",
+          "urgency": "unknown",
+          "seniority": "executive",
+          "evidence": [
+            "How much does it cost?",
+            "I run a small Shopify plant store",
+            "answer about 20 emails a day myself"
+          ],
+          "rep_brief": "Sofia, owner of Tiny Leaf Plants (a 1-10 person Shopify plant store), is asking about pricing because she personally handles about 20 support emails a day; e-commerce fits, but she is well below the mid-market ICP and has no in-house support team.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND tinyleafplants.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1511,
+          "output_tokens": 230
+        },
+        "slack_text": ":eyes: Lead needs a human: Sofia, Owner, Tiny Leaf Plants <mailto:hello@tinyleafplants.example|hello@tinyleafplants.example> · score 52\nWhy: buying_evaluation with fit score 52 (bar 70)\n>Sofia, owner of Tiny Leaf Plants (a 1-10 person Shopify plant store), is asking about pricing because she personally handles about 20 support emails a day; e-commerce fits, but she is well below the mid-market ICP and has no in-house support team.",
+        "crm": {
+          "email": "hello@tinyleafplants.example",
+          "name": "Sofia",
+          "company": "Tiny Leaf Plants",
+          "job_title": "Owner",
+          "lifecycle_stage": "mql",
+          "lead_score": 52,
+          "route_reason": "buying_evaluation with fit score 52 (bar 70)",
+          "rep_brief": "Sofia, owner of Tiny Leaf Plants (a 1-10 person Shopify plant store), is asking about pricing because she personally handles about 20 support emails a day; e-commerce fits, but she is well below the mid-market ICP and has no in-house support team.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d08",
+      "gold": "disqualify",
+      "status": 200,
+      "ms": 3197,
+      "route": "disqualify",
+      "json": {
+        "ok": true,
+        "lead_id": "3d0bb6ac",
+        "email": "jonas.weber@uni-hamburg.example",
+        "route": "disqualify",
+        "score": null,
+        "reason": "inquiry type is student_or_research",
+        "signals": {
+          "inquiry_type": "student_or_research",
+          "company_size_band": "1000+",
+          "industry": "higher education",
+          "icp_industry_match": "none",
+          "use_case_match": "none",
+          "urgency": "unknown",
+          "seniority": "individual_contributor",
+          "evidence": [
+            "I'm writing my master's thesis on AI in customer service",
+            "Could I interview someone from your team for 20 minutes?",
+            "job_title: Master's student"
+          ],
+          "rep_brief": "Jonas Weber, a master's student at the University of Hamburg, is asking for a 20-minute interview with someone from the team for his thesis on AI in customer service; this is not a sales opportunity.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND uni-hamburg.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1516,
+          "output_tokens": 212
+        },
+        "slack_text": ":eyes: Lead needs a human: Jonas Weber, Master's student, University of Hamburg <mailto:jonas.weber@uni-hamburg.example|jonas.weber@uni-hamburg.example>\nWhy: inquiry type is student_or_research\n>Jonas Weber, a master's student at the University of Hamburg, is asking for a 20-minute interview with someone from the team for his thesis on AI in customer service; this is not a sales opportunity.",
+        "crm": {
+          "email": "jonas.weber@uni-hamburg.example",
+          "name": "Jonas Weber",
+          "company": "University of Hamburg",
+          "job_title": "Master's student",
+          "lifecycle_stage": "disqualified",
+          "lead_score": null,
+          "route_reason": "inquiry type is student_or_research",
+          "rep_brief": "Jonas Weber, a master's student at the University of Hamburg, is asking for a 20-minute interview with someone from the team for his thesis on AI in customer service; this is not a sales opportunity.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d09",
+      "gold": "sales_now",
+      "status": 200,
+      "ms": 3083,
+      "route": "sales_now",
+      "json": {
+        "ok": true,
+        "lead_id": "341457b6",
+        "email": "elena@voyagr.example",
+        "route": "sales_now",
+        "score": null,
+        "reason": "existing customer wants to expand",
+        "signals": {
+          "inquiry_type": "existing_customer_expansion",
+          "company_size_band": "201-1000",
+          "industry": "online travel",
+          "icp_industry_match": "strong",
+          "use_case_match": "strong",
+          "urgency": "now",
+          "seniority": "manager",
+          "evidence": [
+            "We're on your Starter plan with 10 seats",
+            "roll it out to our three EU support teams (about 60 agents)",
+            "this month. Can you send a quote?"
+          ],
+          "rep_brief": "Elena Rossi, Support Director at Voyagr (likely online travel, 201-1000 employees), is an existing Starter customer with 10 seats who wants a quote to expand to about 60 agents across three EU support teams this month.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND voyagr.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1521,
+          "output_tokens": 226
+        },
+        "slack_text": ":fire: Hot lead: Elena Rossi, Support Director, Voyagr <mailto:elena@voyagr.example|elena@voyagr.example>\nWhy: existing customer wants to expand\n>Elena Rossi, Support Director at Voyagr (likely online travel, 201-1000 employees), is an existing Starter customer with 10 seats who wants a quote to expand to about 60 agents across three EU support teams this month.",
+        "crm": {
+          "email": "elena@voyagr.example",
+          "name": "Elena Rossi",
+          "company": "Voyagr",
+          "job_title": "Support Director",
+          "lifecycle_stage": "sql",
+          "lead_score": null,
+          "route_reason": "existing customer wants to expand",
+          "rep_brief": "Elena Rossi, Support Director at Voyagr (likely online travel, 201-1000 employees), is an existing Starter customer with 10 seats who wants a quote to expand to about 60 agents across three EU support teams this month.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d10",
+      "gold": "disqualify",
+      "status": 200,
+      "ms": 2845,
+      "route": "disqualify",
+      "json": {
+        "ok": true,
+        "lead_id": "6fddbc67",
+        "email": "test@test.example",
+        "route": "disqualify",
+        "score": null,
+        "reason": "inquiry type is spam_or_test",
+        "signals": {
+          "inquiry_type": "spam_or_test",
+          "company_size_band": "unknown",
+          "industry": "unknown",
+          "icp_industry_match": "unknown",
+          "use_case_match": "none",
+          "urgency": "unknown",
+          "seniority": "unknown",
+          "evidence": [
+            "name: test",
+            "company: test",
+            "message: test test"
+          ],
+          "rep_brief": "This is a placeholder test submission with no real company, contact or need, so no sales follow-up is required.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND test.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1456,
+          "output_tokens": 145
+        },
+        "slack_text": ":eyes: Lead needs a human: test, test <mailto:test@test.example|test@test.example>\nWhy: inquiry type is spam_or_test\n>This is a placeholder test submission with no real company, contact or need, so no sales follow-up is required.",
+        "crm": {
+          "email": "test@test.example",
+          "name": "test",
+          "company": "test",
+          "job_title": "",
+          "lifecycle_stage": "disqualified",
+          "lead_score": null,
+          "route_reason": "inquiry type is spam_or_test",
+          "rep_brief": "This is a placeholder test submission with no real company, contact or need, so no sales follow-up is required.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d11",
+      "gold": "nurture",
+      "status": 200,
+      "ms": 3768,
+      "route": "nurture",
+      "json": {
+        "ok": true,
+        "lead_id": "a85a7d6c",
+        "email": "h.tanaka@freightline.example",
+        "route": "nurture",
+        "score": 61,
+        "reason": "general_interest with fit score 61 (bar 70)",
+        "signals": {
+          "inquiry_type": "general_interest",
+          "company_size_band": "201-1000",
+          "industry": "Logistics / freight",
+          "icp_industry_match": "partial",
+          "use_case_match": "partial",
+          "urgency": "later",
+          "seniority": "manager",
+          "evidence": [
+            "Curious whether this would work for B2B freight booking inquiries.",
+            "No timeline yet, just gathering ideas.",
+            "job_title: Customer Service Manager"
+          ],
+          "rep_brief": "Hiro Tanaka, Customer Service Manager at FreightLine Logistics (201-1000 employees per form), is exploring whether ExampleCo could handle B2B freight booking inquiries, with no timeline yet.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND freightline.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1516,
+          "output_tokens": 226
+        },
+        "slack_text": ":eyes: Lead needs a human: Hiro Tanaka, Customer Service Manager, FreightLine Logistics <mailto:h.tanaka@freightline.example|h.tanaka@freightline.example> · score 61\nWhy: general_interest with fit score 61 (bar 70)\n>Hiro Tanaka, Customer Service Manager at FreightLine Logistics (201-1000 employees per form), is exploring whether ExampleCo could handle B2B freight booking inquiries, with no timeline yet.",
+        "crm": {
+          "email": "h.tanaka@freightline.example",
+          "name": "Hiro Tanaka",
+          "company": "FreightLine Logistics",
+          "job_title": "Customer Service Manager",
+          "lifecycle_stage": "mql",
+          "lead_score": 61,
+          "route_reason": "general_interest with fit score 61 (bar 70)",
+          "rep_brief": "Hiro Tanaka, Customer Service Manager at FreightLine Logistics (201-1000 employees per form), is exploring whether ExampleCo could handle B2B freight booking inquiries, with no timeline yet.",
+          "source": "eval"
+        }
+      }
+    },
+    {
+      "rep": 0,
+      "id": "d12",
+      "gold": "sales_now",
+      "status": 200,
+      "ms": 3253,
+      "route": "sales_now",
+      "json": {
+        "ok": true,
+        "lead_id": "07f02ada",
+        "email": "minji.kim@modushop.example",
+        "route": "sales_now",
+        "score": 107,
+        "reason": "buying evaluation with fit score 107 (bar 70)",
+        "signals": {
+          "inquiry_type": "buying_evaluation",
+          "company_size_band": "201-1000",
+          "industry": "E-commerce",
+          "icp_industry_match": "strong",
+          "use_case_match": "strong",
+          "urgency": "now",
+          "seniority": "manager",
+          "evidence": [
+            "직원 300명 규모의 이커머스 회사입니다",
+            "고객센터 문의가 월 2만 건",
+            "다음 달까지 자동화 솔루션 도입을 검토 중입니다. 데모 가능할까요?"
+          ],
+          "rep_brief": "Minji Kim, CS Team Lead at Modushop, a 300-person Korean e-commerce company handling 20,000 support inquiries per month, wants a demo and aims to adopt a ticket-automation solution by next month.",
+          "confidence": "high"
+        },
+        "enrichment_used": false,
+        "enrichment_error": "getaddrinfo ENOTFOUND modushop.example",
+        "model": "claude-opus-5-5",
+        "usage": {
+          "input_tokens": 1558,
+          "output_tokens": 252
+        },
+        "slack_text": ":fire: Hot lead: 김민지, CS팀장, 모두샵 <mailto:minji.kim@modushop.example|minji.kim@modushop.example> · score 107\nWhy: buying evaluation with fit score 107 (bar 70)\n>Minji Kim, CS Team Lead at Modushop, a 300-person Korean e-commerce company handling 20,000 support inquiries per month, wants a demo and aims to adopt a ticket-automation solution by next month.",
+        "crm": {
+          "email": "minji.kim@modushop.example",
+          "name": "김민지",
+          "company": "모두샵",
+          "job_title": "CS팀장",
+          "lifecycle_stage": "sql",
+          "lead_score": 107,
+          "route_reason": "buying evaluation with fit score 107 (bar 70)",
+          "rep_brief": "Minji Kim, CS Team Lead at Modushop, a 300-person Korean e-commerce company handling 20,000 support inquiries per month, wants a demo and aims to adopt a ticket-automation solution by next month.",
+          "source": "eval"
+        }
+      }
+    }
+  ]
+}
