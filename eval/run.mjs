@@ -18,7 +18,9 @@ const label = args.label ?? "run";
 const repeats = Number(args.repeats ?? 1);
 const split = args.split ?? "test";
 
-// USD per million tokens (input, output), Claude API list prices, 2026-11.
+// USD per million tokens (input, output). Hard-coded Claude API list prices
+// as of 2026-11; cost is computed from these and the token counts the API
+// returns, not read from billing.
 const PRICES = {
   "claude-opus-5-5": [4, 20],
   "claude-sonnet-5-5": [2, 10],
@@ -60,10 +62,14 @@ const quantile = (xs, q) => {
   return s[Math.min(s.length - 1, Math.floor(q * s.length))];
 };
 
+// pairs: [{ id, gold, pred }]. Repeats of one lead are not independent, so
+// the confidence interval counts distinct leads: a lead is "right" only if
+// every run of it was right.
 function score(pairs) {
-  // pairs: [{ gold, pred }]
   const n = pairs.length;
   const correct = pairs.filter((p) => p.pred === p.gold).length;
+  const ids = [...new Set(pairs.map((p) => p.id))];
+  const allRight = ids.filter((id) => pairs.filter((p) => p.id === id).every((p) => p.pred === p.gold)).length;
   const deferred = pairs.filter((p) => p.pred === "human_review").length;
   const answered = pairs.filter((p) => p.pred !== "human_review");
   const answeredCorrect = answered.filter((p) => p.pred === p.gold).length;
@@ -75,7 +81,9 @@ function score(pairs) {
   return {
     n,
     accuracy: correct / n,
-    accuracy_ci95: wilson(correct, n),
+    leads: ids.length,
+    leads_right_every_run: allRight,
+    accuracy_ci95: wilson(allRight, ids.length),
     deferred,
     accuracy_when_answered: answered.length ? answeredCorrect / answered.length : 0,
     sales_recall: hotGold.filter((p) => p.pred === "sales_now").length / (hotGold.length || 1),
@@ -87,9 +95,11 @@ function score(pairs) {
   };
 }
 
-console.log(`Running ${leads.length} ${split} leads x ${repeats} through ${N8N} (label ${label})`);
-const runs = [];
-for (let rep = 0; rep < repeats; rep++) {
+// --from <results.json> rescores a saved run without calling the API again.
+const saved = args.from ? JSON.parse(readFileSync(args.from, "utf8")) : null;
+const runs = saved ? saved.runs : [];
+if (!saved) console.log(`Running ${leads.length} ${split} leads x ${repeats} through ${N8N} (label ${label})`);
+for (let rep = 0; !saved && rep < repeats; rep++) {
   for (const item of leads) {
     const res = await runOne(item);
     runs.push({ rep, id: item.id, gold: item.gold, ...res });
@@ -98,6 +108,7 @@ for (let rep = 0; rep < repeats; rep++) {
   }
 }
 
+if (!runs.some((r) => r.json.usage)) console.warn("No usage in replies: start n8n with REPLY_DETAIL=full to get cost numbers.");
 const model = runs.find((r) => r.json.model)?.json.model ?? "unknown";
 const [pin, pout] = PRICES[model] ?? [NaN, NaN];
 const tokens = runs.reduce(
@@ -106,8 +117,8 @@ const tokens = runs.reduce(
 );
 const cost = (tokens.in * pin + tokens.out * pout) / 1e6;
 
-const llm = score(runs.map((r) => ({ gold: r.gold, pred: r.route })));
-const baseline = score(leads.map((l) => ({ gold: l.gold, pred: baselineRoute(normalizeLead(l.lead, cfg).lead) })));
+const llm = score(runs.map((r) => ({ id: r.id, gold: r.gold, pred: r.route })));
+const baseline = score(leads.map((l) => ({ id: l.id, gold: l.gold, pred: baselineRoute(normalizeLead(l.lead, cfg).lead) })));
 
 const byLead = new Map();
 for (const r of runs) byLead.set(r.id, [...(byLead.get(r.id) ?? []), r.route]);
@@ -115,11 +126,11 @@ const stable = [...byLead.values()].filter((rs) => rs.every((x) => x === rs[0]))
 
 const summary = {
   label,
-  date: new Date().toISOString(),
+  date: saved ? saved.summary.date : new Date().toISOString(),
   model,
   split,
   leads: leads.length,
-  repeats,
+  repeats: saved ? saved.summary.repeats : repeats,
   llm,
   baseline,
   stable_across_repeats: `${stable}/${byLead.size}`,
@@ -137,17 +148,17 @@ const row = (name, s) =>
   `| ${name} | ${pct(s.accuracy)} (${pct(s.accuracy_ci95[0])}-${pct(s.accuracy_ci95[1])}) | ${s.deferred} | ${pct(s.sales_recall)} | ${pct(s.sales_precision)} | ${s.hot_leads_missed} | ${s.non_buyers_sent_to_sales} |`;
 const md = `# Eval: ${label}
 
-- Model: \`${model}\` · split: ${split} (${leads.length} leads) · repeats: ${repeats} · ${summary.date.slice(0, 10)}
+- Model: \`${model}\` · split: ${split} (${leads.length} leads) · repeats: ${summary.repeats} · ${summary.date.slice(0, 10)}
 - Routes stable across repeats: ${summary.stable_across_repeats}
 - Latency per lead (whole workflow): p50 ${summary.latency_ms.p50} ms, p95 ${summary.latency_ms.p95} ms
 - Tokens: ${tokens.in} in / ${tokens.out} out · cost $${summary.cost_usd} total, $${summary.cost_per_lead_usd} per lead
 
-| Router | Accuracy (95% CI) | Sent to human | Hot-lead recall | Hot-lead precision | Hot leads missed | Non-buyers sent to sales |
+| Router | Accuracy (95% CI over distinct leads) | Sent to human | Hot-lead recall | Hot-lead precision | Hot leads missed | Non-buyers sent to sales |
 |---|---|---|---|---|---|---|
-${row(`Claude + rules (${repeats === 1 ? "1 run" : `${repeats} runs pooled`})`, llm)}
+${row(`Claude + rules (${summary.repeats === 1 ? "1 run" : `${summary.repeats} runs pooled`})`, llm)}
 ${row("Keyword baseline", baseline)}
 
-Accuracy counts "sent to human" as wrong. The baseline is deterministic, so it ran once.
+Accuracy is over all runs and counts "sent to human" as wrong. The 95% interval is over distinct leads (a lead counts as right only if every run was right), because repeats of the same lead are not independent. The baseline is deterministic, so it ran once.
 
 ## Misses (Claude + rules)
 

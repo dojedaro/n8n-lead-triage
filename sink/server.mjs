@@ -62,6 +62,10 @@ const server = createServer(async (req, res) => {
       } catch {
         body = raw;
       }
+      // Lets the e2e test simulate a CRM outage for one lead.
+      if (parts[1] === "crm" && typeof body === "object" && String(body.email).startsWith("crmfail")) {
+        return send(res, 500, { error: "fake CRM outage" });
+      }
       if (!calls.has(parts[1])) calls.set(parts[1], []);
       calls.get(parts[1]).push(body);
       return send(res, 200, { ok: true });

@@ -1,7 +1,8 @@
 // End-to-end check of the running workflow against the fake Messages API
 // in the sink (start it with: scripts/up.sh --fake). Costs $0 and proves
 // the wiring: every route, the Slack and CRM calls, enrichment, the 422
-// path, and that an API outage goes to human_review.
+// path, that an API outage goes to human_review, and that a CRM outage
+// still routes the lead and alerts the review channel.
 //
 // This says nothing about model quality; eval/run.mjs measures that.
 
@@ -29,6 +30,7 @@ const cases = [
   { name: "low confidence -> human_review + Slack review", body: lead("fake:unsure"), route: "human_review", slack: "slack-review" },
   { name: "schema violation -> human_review", body: lead("fake:badschema"), route: "human_review", slack: "slack-review" },
   { name: "API outage -> human_review", body: lead("fake:error"), route: "human_review", slack: "slack-review" },
+  { name: "CRM outage -> still routed, review channel alerted", body: lead("fake:buy", { email: "crmfail@co.example" }), route: "sales_now", slack: "both", crm: 0 },
   { name: "SSRF website is not fetched", body: lead("fake:buy", { website: "http://169.254.169.254/latest/meta-data" }), route: "sales_now", slack: "slack-sales", enriched: false },
 ];
 
@@ -53,12 +55,12 @@ for (const c of cases) {
     assert.equal(json.route, c.route, json.reason);
     if (c.enriched !== undefined) assert.equal(json.enrichment_used, c.enriched, "enrichment_used");
     const crm = await calls("crm");
-    assert.equal(crm.length, before.crm + 1, "exactly one CRM upsert");
-    assert.equal(crm.at(-1).email, c.body.email);
+    assert.equal(crm.length, before.crm + (c.crm ?? 1), "CRM upserts");
+    if ((c.crm ?? 1) === 1) assert.equal(crm.at(-1).email, c.body.email);
     const sales = (await calls("slack-sales")).length - before.sales;
     const review = (await calls("slack-review")).length - before.review;
-    assert.equal(sales, c.slack === "slack-sales" ? 1 : 0, "Slack sales alerts");
-    assert.equal(review, c.slack === "slack-review" ? 1 : 0, "Slack review alerts");
+    assert.equal(sales, ["slack-sales", "both"].includes(c.slack) ? 1 : 0, "Slack sales alerts");
+    assert.equal(review, ["slack-review", "both"].includes(c.slack) ? 1 : 0, "Slack review alerts");
     console.log(`ok   ${c.name}`);
   } catch (e) {
     failed++;

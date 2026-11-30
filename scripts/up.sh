@@ -7,8 +7,11 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 
+# tr strips Windows line endings, which would otherwise end up in the key.
+if [[ -f .env ]]; then set -a; . <(tr -d '\r' < .env); set +a; fi
+
 if [[ "${1:-}" == "--fake" ]]; then
-  export ANTHROPIC_BASE_URL="http://sink:8080" ANTHROPIC_API_KEY="fake"
+  export ANTHROPIC_BASE_URL="http://sink:8080" ANTHROPIC_API_KEY="fake" REPLY_DETAIL="full"
 elif [[ -z "${ANTHROPIC_API_KEY:-}" ]]; then
   echo "ANTHROPIC_API_KEY is not set (use --fake to run without it)" >&2
   exit 1

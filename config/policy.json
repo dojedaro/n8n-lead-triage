@@ -17,7 +17,9 @@
   "enrichment": {
     "deriveWebsiteFromEmail": true,
     "maxChars": 3000,
-    "blockedHosts": ["localhost", "metadata.google.internal"]
+    "blockedHosts": ["localhost", "metadata.google.internal"],
+    "allowHosts": ["sink"],
+    "allowHostsNote": "'sink' is the local demo server that serves fixture homepages. Remove it in production."
   },
   "llm": { "maxTokens": 4000, "effort": "low" },
   "limits": { "maxMessageChars": 4000 }

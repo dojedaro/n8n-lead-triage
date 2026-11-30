@@ -18,28 +18,44 @@ function clean(v, max = 300) {
   return typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "";
 }
 
-// Blocks obvious SSRF targets: non-http(s) schemes, localhost, and IP
-// literals in private, loopback, link-local and metadata ranges.
-// It does not resolve DNS, so a public name that points at a private IP
-// still gets through; see the README's limitations.
+const INTERNAL_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".corp"];
+
+function isPublicIPv4(host) {
+  // Strict dotted quad only: no leading zeros, so octal/short forms never match.
+  const m = host.match(/^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/);
+  if (!m) return false;
+  const [a, b, c, d] = m.slice(1).map(Number);
+  if ([a, b, c, d].some((x) => x > 255)) return false;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false; // this-net, private, loopback, multicast/reserved
+  if (a === 169 && b === 254) return false; // link-local + cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false; // carrier-grade NAT
+  return true;
+}
+
+// Decides whether the homepage fetch may call this URL. Allow-list style:
+// a host passes only if it is (a) listed in allowHosts, (b) a strict public
+// dotted-quad IPv4, or (c) a multi-label DNS name with an alphabetic TLD
+// that is not an internal suffix. Everything else is refused: decimal, hex
+// and octal IP forms, single-label names (Docker service names such as
+// "n8n"), trailing-dot tricks and IPv6 literals.
+// It does not resolve DNS or follow redirects itself, so a public name that
+// points at a private IP still gets through; see the README's limitations.
 // Parses with a regex, not new URL(): n8n's Code-node sandbox may not
 // provide the URL class, and then every site would look unsafe.
-export function isSafeUrl(url, blockedHosts = []) {
+export function isSafeUrl(url, { blockedHosts = [], allowHosts = [] } = {}) {
   const m = typeof url === "string" && url.match(/^(https?):\/\/(?:[^@\/?#]*@)?(\[[^\]]*\]|[^:\/?#]+)(?::(\d+))?(?:[\/?#]|$)/i);
   if (!m) return false;
-  const host = m[2].toLowerCase().replace(/^\[|\]$/g, "");
-  if (!host) return false;
-  if (blockedHosts.includes(host) || host.endsWith(".localhost")) return false;
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    if (a === 10 || a === 127 || a === 0) return false;
-    if (a === 169 && b === 254) return false;
-    if (a === 172 && b >= 16 && b <= 31) return false;
-    if (a === 192 && b === 168) return false;
-    if (a === 100 && b >= 64 && b <= 127) return false;
-  }
-  if (host.includes(":")) return false; // IPv6 literals: refuse rather than parse
+  const host = m[2].toLowerCase();
+  if (!host || host.endsWith(".") || host.startsWith("[")) return false;
+  if (allowHosts.includes(host)) return true;
+  if (blockedHosts.includes(host)) return false;
+  if (/^[\d.]+$/.test(host) || /^0x/.test(host) || /\.0x/.test(host)) return isPublicIPv4(host);
+  const labels = host.split(".");
+  if (labels.length < 2 || labels.some((l) => !/^[a-z0-9-]{1,63}$/.test(l))) return false;
+  if (!/^[a-z]{2,63}$/.test(labels.at(-1))) return false;
+  if (host === "localhost" || INTERNAL_SUFFIXES.some((s) => host.endsWith(s))) return false;
   return true;
 }
 
@@ -65,7 +81,7 @@ export function normalizeLead(raw, cfg) {
   if (!website && emailDomain && !isFreeEmail && cfg.enrichment.deriveWebsiteFromEmail) {
     website = "https://" + emailDomain;
   }
-  const enrichUrl = website && isSafeUrl(website, cfg.enrichment.blockedHosts) ? website : null;
+  const enrichUrl = website && isSafeUrl(website, cfg.enrichment) ? website : null;
 
   return {
     ok: errors.length === 0,

@@ -67,9 +67,19 @@ export function parseModelResponse(resp) {
 function slackText(lead, d) {
   const who = [lead.name, lead.job_title, lead.company].filter(Boolean).join(", ") || lead.email;
   const head = d.route === "sales_now" ? ":fire: Hot lead" : ":eyes: Lead needs a human";
-  const brief = d.signals?.rep_brief ? `\n>${d.signals.rep_brief}` : "";
+  const brief = d.signals?.rep_brief ? `\n>${slackEscape(d.signals.rep_brief, 400)}` : "";
   const score = d.score == null ? "" : ` · score ${d.score}`;
-  return `${head}: ${who} <mailto:${lead.email}|${lead.email}>${score}\nWhy: ${d.reason}${brief}`;
+  return `${head}: ${slackEscape(who, 200)} (${slackEscape(lead.email, 200)})${score}\nWhy: ${slackEscape(d.reason, 300)}${brief}`;
+}
+
+// Slack treats <...> as links and mentions (<!channel>, <https://x|text>),
+// so every stranger-typed or model-written string is escaped and capped.
+export function slackEscape(s, max = 300) {
+  return String(s ?? "")
+    .slice(0, max)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 export function decide(lead, enrichment, resp, cfg) {
@@ -110,7 +120,7 @@ export function decide(lead, enrichment, resp, cfg) {
     lifecycle_stage: LIFECYCLE[result.route],
     lead_score: result.score,
     route_reason: result.reason,
-    rep_brief: signals?.rep_brief ?? null,
+    rep_brief: signals?.rep_brief?.slice(0, 1000) ?? null,
     source: lead.source,
   };
   return decision;

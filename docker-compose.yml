@@ -4,7 +4,7 @@ services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.49.8
     ports:
-      - "${N8N_PORT:-5679}:5678"
+      - "127.0.0.1:${N8N_PORT:-5679}:5678"
     environment:
       # The HTTP Request nodes read their URLs and the API key with $env.
       # In production, store the key as an n8n credential instead.
@@ -15,6 +15,8 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-not-set}
       ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
       LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      # minimal = reply with the route only; full = whole decision (eval, debugging)
+      REPLY_DETAIL: ${REPLY_DETAIL:-minimal}
       CRM_WEBHOOK_URL: ${CRM_WEBHOOK_URL:-http://sink:8080/hook/crm}
       SLACK_SALES_WEBHOOK_URL: ${SLACK_SALES_WEBHOOK_URL:-http://sink:8080/hook/slack-sales}
       SLACK_REVIEW_WEBHOOK_URL: ${SLACK_REVIEW_WEBHOOK_URL:-http://sink:8080/hook/slack-review}
@@ -33,7 +35,7 @@ services:
     image: node:24-alpine
     command: ["node", "/sink/server.mjs"]
     ports:
-      - "${SINK_PORT:-8089}:8080"
+      - "127.0.0.1:${SINK_PORT:-8089}:8080"
     volumes:
       - ./sink:/sink:ro
 

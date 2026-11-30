@@ -6,7 +6,7 @@ import { normalizeLead, isSafeUrl, fnv1a } from "../src/normalize.js";
 import { extractPage } from "../src/extract.js";
 import { validateSignals, SIGNALS_SCHEMA, ENUMS } from "../src/schema.js";
 import { buildRequest, buildUserContent } from "../src/prompt.js";
-import { decide, routeFromSignals, scoreSignals, parseModelResponse } from "../src/decide.js";
+import { decide, routeFromSignals, scoreSignals, parseModelResponse, slackEscape } from "../src/decide.js";
 import { baselineRoute } from "../src/baseline.js";
 
 const cfg = JSON.parse(readFileSync(new URL("../config/policy.json", import.meta.url), "utf8"));
@@ -59,24 +59,37 @@ test("normalize: truncates very long messages and says so", () => {
   assert.equal(r.lead.message_truncated, true);
 });
 
-test("isSafeUrl: blocks SSRF targets, allows normal sites", () => {
+test("isSafeUrl: blocks SSRF targets, including encoded IP forms", () => {
   for (const bad of [
     "file:///etc/passwd",
     "http://localhost:5678",
+    "http://localhost./",
     "http://127.0.0.1",
+    "http://127.1/",
+    "http://0/",
+    "http://2130706433/",
+    "http://0x7f.0.0.1/",
+    "http://017700000001/",
+    "http://010.0.0.1/",
     "http://10.0.0.5",
     "http://169.254.169.254/latest/meta-data",
+    "http://169.254.169.254./",
+    "http://224.0.0.1/",
     "http://192.168.1.1",
     "http://172.20.0.1",
     "http://[::1]/",
     "http://metadata.google.internal",
+    "http://metadata.google.internal./",
+    "http://n8n:5678/",
+    "http://printer.local/",
     "not a url",
   ]) {
-    assert.equal(isSafeUrl(bad, cfg.enrichment.blockedHosts), false, bad);
+    assert.equal(isSafeUrl(bad, cfg.enrichment), false, bad);
   }
-  for (const ok of ["https://example.com", "http://sink:8080/sites/a.html", "https://8.8.8.8"]) {
-    assert.equal(isSafeUrl(ok, cfg.enrichment.blockedHosts), true, ok);
+  for (const ok of ["https://example.com", "https://shop.brightcart.example/about", "https://8.8.8.8", "http://sink:8080/sites/a.html"]) {
+    assert.equal(isSafeUrl(ok, cfg.enrichment), true, ok);
   }
+  assert.equal(isSafeUrl("http://sink:8080/", { allowHosts: [] }), false, "single-label hosts need the allow-list");
 });
 
 test("fnv1a is stable", () => {
@@ -162,6 +175,14 @@ test("decide: happy path fills CRM and Slack payloads", () => {
   assert.match(d.slack_text, /ana@brightcart.example/);
 });
 
+test("Slack text escapes mentions and links typed into the form", () => {
+  const evil = { ...lead, name: "<!channel>", company: "<https://evil.example|Click> & co" };
+  const d = decide(evil, null, apiResponse({ ...goodSignals, rep_brief: "<@U123> buy now" }), cfg);
+  assert.doesNotMatch(d.slack_text, /<!channel>|<https:|<@U123>/);
+  assert.match(d.slack_text, /&lt;!channel&gt;/);
+  assert.equal(slackEscape("x".repeat(1000), 50).length, 50);
+});
+
 test("parseModelResponse ignores thinking blocks before the text", () => {
   const resp = {
     stop_reason: "end_turn",
@@ -190,4 +211,11 @@ test("built workflow is up to date and wires every node", () => {
   assert.doesNotMatch(text, /sk-ant-/, "no API keys in the workflow");
   const claude = wf.nodes.find((n) => n.name === "Claude: extract signals");
   assert.equal(claude.onError, "continueRegularOutput", "API failures must reach Decide route");
+  for (const name of ["CRM: upsert contact", "Slack: hot lead"]) {
+    const node = wf.nodes.find((n) => n.name === name);
+    assert.equal(node.onError, "continueErrorOutput", `${name} failures must raise an alert`);
+    assert.match(wf.connections[name].main[1][0].node, /^Alert: /, `${name} error output goes to an alert`);
+  }
+  const reply = wf.nodes.find((n) => n.name === "Reply with decision");
+  assert.match(reply.parameters.responseBody, /REPLY_DETAIL === 'full'/, "reply is minimal by default");
 });

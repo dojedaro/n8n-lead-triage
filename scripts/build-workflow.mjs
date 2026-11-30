@@ -95,6 +95,18 @@ function postJson(id, name, position, url, jsonBody, extra = {}) {
   };
 }
 
+// Posts to the review channel when the CRM write or the hot-lead alert
+// fails after its retries, so a lead is never lost without anyone knowing.
+function deliveryAlert(id, name, position, what) {
+  return postJson(
+    id,
+    name,
+    position,
+    `={{ ${env("SLACK_REVIEW_WEBHOOK_URL")} }}`,
+    `={{ JSON.stringify({ text: ':warning: ${what} for this lead. Follow up by hand.\\n' + $('Decide route').first().json.slack_text }) }}`,
+  );
+}
+
 const ROUTE_KEYS = ["sales_now", "nurture", "support", "disqualify", "human_review"];
 
 const nodes = [
@@ -183,9 +195,10 @@ const nodes = [
             { name: "anthropic-version", value: "2026-10-21" },
           ],
         },
-        options: { timeout: 90000 },
+        options: { timeout: 30000 },
       },
-      node: { maxTries: 3, waitBetweenTries: 3000 },
+      // The form waits on this reply: worst case is about 2 x 30 s + 2 s.
+      node: { maxTries: 2, waitBetweenTries: 2000 },
     },
   ),
   codeNode(
@@ -200,7 +213,9 @@ const nodes = [
     [1980, 200],
     `={{ ${env("CRM_WEBHOOK_URL")} }}`,
     "={{ JSON.stringify($json.crm) }}",
+    { node: { onError: "continueErrorOutput" } },
   ),
+  deliveryAlert("crm-failed", "Alert: CRM write failed", [2200, 420], "CRM write failed"),
   {
     id: "switch",
     name: "Route",
@@ -235,7 +250,9 @@ const nodes = [
     [2440, 0],
     `={{ ${env("SLACK_SALES_WEBHOOK_URL")} }}`,
     "={{ JSON.stringify({ text: $('Decide route').first().json.slack_text }) }}",
+    { node: { onError: "continueErrorOutput" } },
   ),
+  deliveryAlert("slack-failed", "Alert: Slack alert failed", [2680, -100], "hot-lead Slack alert failed"),
   postJson(
     "slack-review",
     "Slack: needs review",
@@ -251,7 +268,11 @@ const nodes = [
     position: [2680, 200],
     parameters: {
       respondWith: "json",
-      responseBody: "={{ JSON.stringify({ ok: true, ...$('Decide route').first().json }) }}",
+      // Default reply is just the route: signals can quote fetched page text,
+      // and score/reason would let a spammer tune against the policy.
+      // REPLY_DETAIL=full returns everything (used by the eval and e2e test).
+      responseBody:
+        "={{ JSON.stringify($env.REPLY_DETAIL === 'full' ? { ok: true, ...$('Decide route').first().json } : { ok: true, lead_id: $('Decide route').first().json.lead_id, route: $('Decide route').first().json.route }) }}",
       options: { responseCode: 200 },
     },
   },
@@ -285,14 +306,23 @@ const connections = {
   "Build Claude request": { main: main("Claude: extract signals") },
   "Claude: extract signals": { main: main("Decide route") },
   "Decide route": { main: main("CRM: upsert contact") },
-  "CRM: upsert contact": { main: main("Route") },
+  "CRM: upsert contact": {
+    main: [[{ node: "Route", type: "main", index: 0 }], [{ node: "Alert: CRM write failed", type: "main", index: 0 }]],
+  },
+  "Alert: CRM write failed": { main: main("Route") },
   Route: {
     main: ROUTE_KEYS.map((key) => {
       const target = { sales_now: "Slack: hot lead", human_review: "Slack: needs review" }[key] ?? "Reply with decision";
       return [{ node: target, type: "main", index: 0 }];
     }),
   },
-  "Slack: hot lead": { main: main("Reply with decision") },
+  "Slack: hot lead": {
+    main: [
+      [{ node: "Reply with decision", type: "main", index: 0 }],
+      [{ node: "Alert: Slack alert failed", type: "main", index: 0 }],
+    ],
+  },
+  "Alert: Slack alert failed": { main: main("Reply with decision") },
   "Slack: needs review": { main: main("Reply with decision") },
 };
 

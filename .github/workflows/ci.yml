@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Workflow JSON matches src/ and config/
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+
+  e2e:
+    # Runs the real n8n image with the fake Messages API: proves the wiring
+    # (all routes, Slack/CRM calls, enrichment, failure paths) at $0.
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Start n8n and import the workflow
+        run: bash scripts/up.sh --fake
+      - name: End-to-end checks
+        run: npm run e2e
+      - name: n8n logs on failure
+        if: failure()
+        run: docker compose logs n8n | tail -100
