@@ -1,0 +1,16 @@
+{
+  "name": "n8n-lead-triage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "n8n workflow that triages inbound leads: Claude extracts signals, fixed rules route them.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build-workflow.mjs",
+    "check": "node scripts/build-workflow.mjs --check",
+    "test": "node --test \"test/*.test.js\"",
+    "e2e": "node eval/e2e-fake.mjs",
+    "eval": "node eval/run.mjs"
+  }
+}

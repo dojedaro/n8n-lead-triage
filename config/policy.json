@@ -1,0 +1,24 @@
+{
+  "product": "ExampleCo, a fictional B2B SaaS that automates customer-support tickets with AI",
+  "icp": {
+    "description": "Mid-market companies (51-1000 employees) in e-commerce, SaaS, fintech, marketplaces or online travel that run an in-house customer-support team and want to automate ticket handling.",
+    "industries": ["e-commerce", "SaaS", "fintech", "marketplace", "online travel"]
+  },
+  "weights": {
+    "company_size_band": { "1-10": 0, "11-50": 10, "51-200": 25, "201-1000": 30, "1000+": 20, "unknown": 10 },
+    "icp_industry_match": { "strong": 25, "partial": 12, "none": 0, "unknown": 8 },
+    "use_case_match": { "strong": 25, "partial": 12, "none": 0 },
+    "urgency": { "now": 20, "this_quarter": 15, "later": 0, "unknown": 5 },
+    "seniority": { "executive": 10, "manager": 7, "individual_contributor": 3, "unknown": 3 }
+  },
+  "thresholds": { "sales_now": 70 },
+  "disqualifyTypes": ["job_or_recruiting", "student_or_research", "vendor_or_partnership_pitch", "competitor", "spam_or_test"],
+  "freeEmailDomains": ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "naver.com", "daum.net", "icloud.com", "proton.me", "protonmail.com", "qq.com", "163.com"],
+  "enrichment": {
+    "deriveWebsiteFromEmail": true,
+    "maxChars": 3000,
+    "blockedHosts": ["localhost", "metadata.google.internal"]
+  },
+  "llm": { "maxTokens": 4000, "effort": "low" },
+  "limits": { "maxMessageChars": 4000 }
+}

@@ -1,0 +1,41 @@
+# n8n plus a local "sink" that stands in for Slack, the CRM, the company
+# websites and (in fake mode) the Anthropic API. See README for the steps.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.8
+    ports:
+      - "${N8N_PORT:-5679}:5678"
+    environment:
+      # The HTTP Request nodes read their URLs and the API key with $env.
+      # In production, store the key as an n8n credential instead.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      GENERIC_TIMEZONE: "Asia/Seoul"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-not-set}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      CRM_WEBHOOK_URL: ${CRM_WEBHOOK_URL:-http://sink:8080/hook/crm}
+      SLACK_SALES_WEBHOOK_URL: ${SLACK_SALES_WEBHOOK_URL:-http://sink:8080/hook/slack-sales}
+      SLACK_REVIEW_WEBHOOK_URL: ${SLACK_REVIEW_WEBHOOK_URL:-http://sink:8080/hook/slack-review}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    depends_on:
+      - sink
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  sink:
+    image: node:24-alpine
+    command: ["node", "/sink/server.mjs"]
+    ports:
+      - "${SINK_PORT:-8089}:8080"
+    volumes:
+      - ./sink:/sink:ro
+
+volumes:
+  n8n_data:
